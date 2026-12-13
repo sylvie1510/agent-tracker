@@ -184,7 +184,8 @@
     <div class="privacy" id="aPrivacy" style="display:none">מה שנרשם ביומן גלוי לך ולהנהלת המשרד (ליאור), כדי ללוות אותך ולעזור לך להתקדם. סוכנים אחרים לא רואים את היומן שלך.</div>
     <div class="err" id="aErr"></div>
     <button class="btn" id="aGo">כניסה</button>
-    <div class="switch" id="aSwitch"><span>פעם ראשונה כאן?</span> <button id="aToggle">הרשמה</button></div>
+    <div class="switch" id="aSwitch"><span>פעם ראשונה כאן?</span></div>
+    <button class="btn light" id="aToggle" style="margin-top:8px">הרשמה (פעם ראשונה)</button>
   </div>
 </div>
 
@@ -947,7 +948,8 @@ function setAuthMode(sign){
   $('#fName').style.display = $('#fCode').style.display = $('#aPrivacy').style.display = sign ? '' : 'none';
   $('#aGo').textContent = sign ? 'הרשמה' : 'כניסה';
   $('#aSwitch').querySelector('span').textContent = sign ? 'כבר רשומים?' : 'פעם ראשונה כאן?';
-  $('#aToggle').textContent = sign ? 'כניסה' : 'הרשמה';
+  $('#aToggle').textContent = sign ? 'כבר רשומים? כניסה' : 'הרשמה (פעם ראשונה)';
+  $('#aSwitch').style.display = sign ? 'none' : '';
   $('#aPass').autocomplete = sign ? 'new-password' : 'current-password';
   $('#aErr').textContent = '';
 }
