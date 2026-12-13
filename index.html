@@ -102,6 +102,11 @@
   .btn+.btn{margin-top:8px}
 
   .q{font-size:17px;font-weight:700;margin-bottom:4px}
+  .plan-sub{font-size:13px;font-weight:700;color:var(--ink2);margin:12px 0 7px}
+  .plan-sub:first-of-type{margin-top:0}
+  .chip.plan{text-align:right;line-height:1.35}
+  .yplan{background:#fff8e6;border:1px solid #f3e2b3;color:#6b5414;border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.6;margin-bottom:4px}
+  .yplan b{display:block;margin-bottom:2px}
   .hint{font-size:13px;color:var(--ink2);margin-bottom:12px;line-height:1.5}
   .banner{border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.6;margin-bottom:12px}
   .banner.ok{background:var(--ok-soft);color:#1d6b48}
@@ -167,6 +172,7 @@
 
 <main>
   <section class="view on" id="v-today">
+    <div id="yPlan"></div>
     <div class="sec"><span>מה עשיתי? לחיצה על פעולה כדי לרשום</span></div>
     <div class="tiles" id="tiles"></div>
     <div class="sec"><span>היומן של היום</span><span id="evCount"></span></div>
@@ -180,15 +186,22 @@
       <div class="q">מה עצר אותך היום?</div>
       <div class="hint">בלי שיפוט. אפשר לבחור כמה סיבות. כשרואים מה חוזר על עצמו, אפשר לטפל בזה.</div>
       <div class="chips" id="reasonChips"></div>
-      <textarea id="note" style="margin-top:10px" placeholder="משהו להוסיף? מה הייתי עושה אחרת מחר?"></textarea>
+      <textarea id="note" style="margin-top:10px" placeholder="משהו להוסיף על מה שקרה היום?"></textarea>
+    </div>
+    <div class="card" id="planCard">
+      <div class="q" id="planTitle">מה אעשה מחר אחרת?</div>
+      <div id="planBody">
+        <div class="hint">אפשר לפרק את היעד לחלקים קטנים, או לבחור צעד אחד או שניים שמתאימים למה שעצר היום. צעד קטן ומעשי עדיף על הבטחה גדולה.</div>
+        <div class="plan-sub" id="breakTitle">לפרק את היעד</div>
+        <div class="chips" id="breakChips"></div>
+        <div class="plan-sub" id="sugTitle">מה יכול לעזור</div>
+        <div class="chips" id="planChips"></div>
+      </div>
+      <textarea id="tomorrow" style="margin-top:12px;min-height:56px" placeholder="הצעד הראשון שלי מחר, ומתי. למשל: 5 שיחות עד 10:00, לפני שפותחים וואטסאפ"></textarea>
     </div>
     <div class="card">
       <div class="q">מה הלך טוב היום?</div>
       <textarea id="win" style="margin-top:8px" placeholder="שיחה טובה, פגישה שנקבעה, משהו שעשיתי למרות שלא התחשק..."></textarea>
-    </div>
-    <div class="card">
-      <div class="q">המשימה הראשונה של מחר</div>
-      <textarea id="tomorrow" style="margin-top:8px;min-height:50px" placeholder="למשל: להתקשר ראשון בבוקר לבעל הנכס ברחוב..."></textarea>
     </div>
     <button class="btn" id="saveClose">שמירה וסגירת היום</button>
     <button class="btn light" id="backToday">חזרה ליומן</button>
@@ -258,9 +271,10 @@ const METRICS = [
     {key:'who', type:'text', label:'למי?', ph:'שם'},
     {key:'how', type:'chips', label:'איך?', opts:['שיחה','וואטסאפ','מייל','הודעה קולית']},
     {key:'what', type:'text', label:'מה אמרתי / מה הוא ענה?', ph:''}]},
-  {k:'harish', ic:'🎯', name:'חריש', plural:'חריש', goal:30, step:5, def:10, qtyLabel:'כמה שיחות בסבב?', fields:[
-    {key:'where', type:'text', label:'איזה אזור / רחוב / רשימה?', ph:'למשל: רחוב ויצמן, בעלי דירות 4 חד׳'},
-    {key:'what', type:'text', label:'מה יצא?', ph:'למשל: 2 בעלי נכסים פתוחים לשיחה'}]},
+  {k:'harish', ic:'☕', name:'חריש', plural:'חריש (אנשים בבתי קפה)', goal:5, step:1, def:1, qtyLabel:'עם כמה אנשים דיברתי?', fields:[
+    {key:'where', type:'text', label:'איזה בית קפה / שכונה?', ph:'למשל: קפה ג׳ו, מרכז השכונה'},
+    {key:'who', type:'text', label:'עם מי? (לא חובה)', ph:'שמות של מי שפגשתי'},
+    {key:'what', type:'text', label:'מה יצא?', ph:'למשל: מישהו ששוקל למכור, הכרתי את בעל הקפה'}]},
   {k:'field', ic:'🚶', name:'עבודת שטח', plural:'יציאות לשטח', goal:1, step:1, def:1, fields:[
     {key:'where', type:'text', label:'איפה?', ph:'שכונה / רחוב'},
     {key:'what', type:'text', label:'מה עשיתי?', ph:'למשל: דפקתי על דלתות, דיברתי עם 3 שכנים'}]},
@@ -276,6 +290,25 @@ const METRICS = [
 const M = Object.fromEntries(METRICS.map(m=>[m.k,m]));
 const REASONS = ['הימנעות / דחיינות','חוסר מוטיבציה','פחד מדחייה','כיבוי שריפות / עומס',
   'לא תכננתי את היום','הסחות דעת','עייפות','עניין אישי / משפחתי','לא ידעתי מה להגיד','אחר'];
+// what can help tomorrow, per obstacle
+const HELP = {
+  'הימנעות / דחיינות':['להתחיל בשיחה הכי קשה, ראשונה בבוקר','לעבוד בבלוקים של 25 דקות עם הפסקה','לבחור רק 5 שיחות ולהתחיל מהן'],
+  'חוסר מוטיבציה':['להזכיר לעצמי בשביל מה אני עושה את זה','יעד קטן לבוקר: 5 שיחות עד 10:00','לעבוד ליד סוכן אחר מהמשרד'],
+  'פחד מדחייה':['לזכור: כל "לא" מקרב ל"כן"','לתרגל משפט פתיחה 5 דקות לפני','לספור את ה"לא" כהצלחה, לא ככישלון'],
+  'כיבוי שריפות / עומס':['לחסום שעתיים בבוקר רק ליצירת לידים','לענות להודעות רק בשעות קבועות','להעביר משימה אחת למישהו אחר'],
+  'לא תכננתי את היום':['לכתוב הערב 3 משימות למחר','לקבוע ביומן שעות קבועות לטלפונים ולשטח'],
+  'הסחות דעת':['"נא לא להפריע" בזמן בלוק שיחות','לסגור רשתות חברתיות עד הצהריים'],
+  'עייפות':['לשים את השיחות החשובות בשעות עם הכי הרבה אנרגיה','ללכת לישון מוקדם יותר הערב'],
+  'עניין אישי / משפחתי':['לקבוע מראש מה המינימום ביום כזה','לתת לעצמי חסד ולחזור מחר'],
+  'לא ידעתי מה להגיד':['לכתוב תסריט פתיחה אחד ולהשתמש בו','לבקש מסוכן ותיק להקשיב לשיחה אחת','לתרגל התנגדות אחת עם קולגה'],
+};
+function breakdown(m, g){
+  const blocks = g>=8 ? 4 : g>=4 ? 2 : 0;
+  if(!blocks) return null;
+  const per = Math.ceil(g/blocks);
+  const times = blocks===4 ? '9:30 · 11:30 · 14:00 · 16:30' : '10:00 · 15:00';
+  return `${m.ic} ${g} ${m.plural} = ${blocks} סבבים של ${per} (${times})`;
+}
 const KEY = 'agentTracker.v1';
 
 const $ = s => document.querySelector(s);
@@ -295,6 +328,7 @@ function load(){
   if(!st || typeof st !== 'object') st = {};
   st.name = st.name || '';
   st.goals = st.goals || {};
+  if(st.goals.harish===30) st.goals.harish = 5; // חריש used to count phone calls; now it counts people met in cafés
   METRICS.forEach(m => { if(!(m.k in st.goals)) st.goals[m.k] = m.goal; });
   st.days = st.days || {};
   // earlier version stored plain counters: turn them into entries
@@ -417,7 +451,7 @@ function renderFeed(){
   $('#goClose').textContent = x.closed ? 'עריכת סגירת היום' : 'סגירת יום';
 }
 
-function renderToday(popK){ renderTiles(popK); renderFeed(); renderHeader(); }
+function renderToday(popK){ renderYesterdayPlan(); renderTiles(popK); renderFeed(); renderHeader(); }
 
 // ---- sheet: add / edit an entry ----
 let sheetState = null;
@@ -495,10 +529,38 @@ $('#feed').addEventListener('click', e => {
 document.addEventListener('keydown', e => { if(e.key==='Escape' && sheetState) closeSheet(); });
 
 // ---- close day ----
-let selReasons = [];
+let selReasons = [], selPlan = [];
+function chipList(items){ return items.map(t => `<button class="chip plan ${selPlan.includes(t)?'on':''}" data-p="${esc(t)}">${esc(t)}</button>`).join(''); }
+function renderPlan(){
+  const sc = score(cur), c = counts(cur);
+  const allMet = sc.total>0 && sc.met===sc.total;
+  $('#planTitle').textContent = allMet ? 'מה הצעד הראשון של מחר?' : 'מה אעשה מחר אחרת?';
+  $('#planBody').style.display = allMet ? 'none' : '';
+  if(allMet) return;
+  const missed = METRICS.filter(m => S.goals[m.k]>0 && c[m.k] < S.goals[m.k])
+    .sort((a,b) => c[a.k]/S.goals[a.k] - c[b.k]/S.goals[b.k]);
+  const br = missed.map(m => breakdown(m, S.goals[m.k])).filter(Boolean).slice(0,3);
+  $('#breakTitle').style.display = br.length ? '' : 'none';
+  $('#breakChips').innerHTML = chipList(br);
+  const sug = [...new Set(selReasons.flatMap(r => HELP[r]||[]))];
+  $('#sugTitle').textContent = sug.length ? 'מה יכול לעזור, לפי מה שעצר היום' : 'מה יכול לעזור';
+  $('#planChips').innerHTML = sug.length ? chipList(sug) : `<div class="hint" style="margin:0">אחרי שמסמנים מה עצר, יופיעו כאן הצעות.</div>`;
+}
+document.getElementById('planCard').addEventListener('click', e => {
+  const ch = e.target.closest('.chip[data-p]'); if(!ch) return;
+  const t = ch.dataset.p;
+  selPlan = selPlan.includes(t) ? selPlan.filter(z=>z!==t) : [...selPlan, t];
+  ch.classList.toggle('on');
+});
+function renderYesterdayPlan(){
+  const p = S.days[addDays(cur,-1)];
+  const items = [...(p?.plan||[])]; if(p?.tomorrow) items.unshift(p.tomorrow);
+  $('#yPlan').innerHTML = items.length ? `<div class="yplan"><b>📌 מה החלטת אתמול לעשות היום:</b>${items.map(esc).join('<br>')}</div>` : '';
+}
 function renderClose(){
   const x = day(cur), sc = score(cur), c = counts(cur);
   selReasons = [...x.reasons];
+  selPlan = [...(x.plan||[])];
   const allMet = sc.total>0 && sc.met===sc.total;
   const missed = METRICS.filter(m => S.goals[m.k]>0 && c[m.k] < S.goals[m.k]).map(m=>`${m.plural} (${c[m.k]}/${S.goals[m.k]})`);
   const did = METRICS.filter(m => c[m.k]>0).map(m=>`${m.ic} ${c[m.k]} ${m.plural}`).join(' · ');
@@ -508,12 +570,14 @@ function renderClose(){
   $('#reasonsCard').style.display = allMet ? 'none' : '';
   $('#reasonChips').innerHTML = REASONS.map(r => `<button class="chip ${selReasons.includes(r)?'on':''}" data-r="${r}">${r}</button>`).join('');
   $('#note').value = x.note||''; $('#win').value = x.win||''; $('#tomorrow').value = x.tomorrow||'';
+  renderPlan();
 }
 $('#reasonChips').addEventListener('click', e => {
   const c = e.target.closest('.chip'); if(!c) return;
   const r = c.dataset.r;
   selReasons = selReasons.includes(r) ? selReasons.filter(z=>z!==r) : [...selReasons, r];
   c.classList.toggle('on');
+  renderPlan();
 });
 $('#goClose').onclick = () => { renderClose(); show('close'); };
 $('#backToday').onclick = () => show('today');
@@ -521,6 +585,7 @@ $('#saveClose').onclick = () => {
   const x = day(cur), sc = score(cur);
   const allMet = sc.total>0 && sc.met===sc.total;
   x.reasons = allMet ? [] : selReasons;
+  x.plan = allMet ? [] : selPlan;
   x.note = $('#note').value.trim(); x.win = $('#win').value.trim(); x.tomorrow = $('#tomorrow').value.trim();
   x.closed = true;
   save();
